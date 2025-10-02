@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KN School, Agra - A New Era of Learning</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0A3D62;
+            --secondary-color: #38ADA9;
+            --accent-color: #F4B400;
+            --bg-color: #F7F9FB;
+            --text-color: #34495E;
+            --heading-font: 'Poppins', sans-serif;
+            --body-font: 'Inter', sans-serif;
+            --card-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            --card-hover-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--body-font); color: var(--text-color); margin: 0; background: var(--bg-color); overflow-x: hidden; }
+        
+        #welcome-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary-color); z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; transition: opacity 0.8s ease-in-out 1s, visibility 0.8s 1s; }
+        #welcome-screen.hidden { opacity: 0; visibility: hidden; }
+        .welcome-content { text-align: center; }
+        .welcome-logo { font-family: var(--heading-font); font-size: clamp(40px, 10vw, 80px); font-weight: 800; color: white; animation: popIn 1s ease-out; }
+        .welcome-tagline { font-family: var(--body-font); color: white; font-size: 18px; margin-top: 10px; opacity: 0; animation: fadeInText 1s ease-out 0.5s forwards; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .btn { background-color: var(--accent-color); color: #333; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 16px; display: inline-block; transition: all 0.3s ease; border: none; cursor: pointer; }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn:hover { transform: translateY(-5px) scale(1.05); box-shadow: var(--card-hover-shadow); }
+        
+        .section-title { text-align: center; font-family: var(--heading-font); font-size: clamp(30px, 5vw, 42px); margin-top: 0; margin-bottom: 20px; color: var(--primary-color); font-weight: 700; }
+        .section-subtitle { text-align: center; max-width: 700px; margin: 0 auto 60px; color: #7f8c8d; font-size: 18px; line-height: 1.6; }
+
+        header { background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 15px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        header .container { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: var(--heading-font); font-size: 26px; font-weight: 800; color: var(--primary-color); text-decoration: none; }
+        .desktop-nav { display: none; }
+        .desktop-nav a { text-decoration: none; color: var(--text-color); margin: 0 15px; font-weight: 500; padding: 8px 15px; border-radius: 50px; transition: all 0.3s; }
+        .desktop-nav a:hover, .desktop-nav a.active { background-color: var(--primary-color); color: white; }
+        .desktop-nav a.login-btn { background-color: var(--accent-color); color: white; }
+        .desktop-nav a.login-btn:hover { background-color: var(--primary-color); transform: scale(1.1); }
+        .mobile-nav-toggle { display: block; cursor: pointer; background: none; border: none; z-index: 1002; padding: 0; }
+        .mobile-nav-toggle .bar { display: block; width: 25px; height: 3px; margin: 5px auto; background-color: var(--primary-color); transition: all 0.3s ease-in-out; }
+        .mobile-nav { position: fixed; top: 0; right: -100%; width: 280px; height: 100%; background: white; box-shadow: -2px 0 10px rgba(0,0,0,0.1); z-index: 1001; padding-top: 80px; transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1); }
+        .mobile-nav a { display: block; padding: 15px 30px; text-decoration: none; color: var(--text-color); font-size: 18px; font-weight: 500; }
+        .mobile-nav a.login-btn { background: var(--accent-color); color: white; margin: 20px; border-radius: 8px; text-align: center; }
+        body.nav-open .mobile-nav { right: 0; }
+        body.nav-open .mobile-nav-toggle .bar:nth-child(1) { transform: rotate(-45deg) translate(-5px, 6px); }
+        body.nav-open .mobile-nav-toggle .bar:nth-child(2) { opacity: 0; }
+        body.nav-open .mobile-nav-toggle .bar:nth-child(3) { transform: rotate(45deg) translate(-5px, -6px); }
+        
+        #nav-student-loggedin, #nav-teacher-loggedin,
+        #mobile-nav-student-loggedin, #mobile-nav-teacher-loggedin {
+            display: none;
+        }
+
+        .page { display: none; animation: fadeInPage 0.5s ease-in-out; }
+        .page.active { display: block; }
+        .page-full { min-height: calc(100vh - 77px); }
+        .page-content-section { padding: 100px 0; }
+        
+        .hero { text-align: center; padding: 100px 20px; background: linear-gradient(rgba(10, 61, 98, 0.75), rgba(10, 61, 98, 0.75)), url('https://images.pexels.com/photos/1709003/pexels-photo-1709003.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2') no-repeat center center; background-size: cover; color: white; }
+        .hero h1 { font-size: clamp(36px, 6vw, 60px); margin-bottom: 20px; font-weight: 800; line-height: 1.2; }
+        .hero p { font-size: clamp(16px, 2.5vw, 22px); max-width: 750px; margin: 0 auto 40px; }
+        
+        .principal-section { display: grid; grid-template-columns: 1fr; gap: 30px; align-items: center; text-align: center; }
+        .principal-img img { width: 100%; max-width: 250px; border-radius: 50%; border: 8px solid white; box-shadow: var(--card-shadow); }
+        .principal-text h3 { font-family: var(--heading-font); font-size: 28px; color: var(--primary-color); margin-top: 0; }
+        
+        #stats-section { background: var(--primary-color); color: white; padding: 60px 0; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; text-align: center; }
+        .stat-item .stat-number { font-family: var(--heading-font); font-size: 36px; font-weight: 700; }
+        .stat-item .stat-label { font-size: 14px; opacity: 0.8; }
+
+        .features-grid, .events-grid, .academics-grid, .faculty-grid, .gallery-grid { display: grid; gap: 30px; }
+        .features-grid, .events-grid, .academics-grid { grid-template-columns: 1fr; }
+        .faculty-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        
+        .feature-card, .event-card, .subject-card, .dashboard-card, .teacher-card { background: #fff; box-shadow: var(--card-shadow); transition: all 0.3s ease; border-radius: 20px; }
+        .feature-card:hover, .event-card:hover, .subject-card:hover, .dashboard-card:hover, .teacher-card:hover { transform: translateY(-10px); box-shadow: var(--card-hover-shadow); }
+        .features-grid { perspective: 1000px; }
+        .feature-card { padding: 40px; text-align: center; color: white; transform-style: preserve-3d; }
+        .feature-card:hover { transform: translateY(-10px) rotateY(5deg) scale(1.03); }
+        .feature-card:nth-child(1) { background: linear-gradient(135deg, var(--secondary-color), #2b7a78); }
+        .feature-card:nth-child(2) { background: linear-gradient(135deg, var(--accent-color), #d35400); }
+        .feature-card:nth-child(3) { background: linear-gradient(135deg, #3498DB, #2980B9); }
+        .feature-card h3 { font-family: var(--heading-font); margin: 10px 0; font-size: 22px; }
+
+        .cta-section { background: linear-gradient(135deg, var(--primary-color), #3b82f6); color: white; padding: 60px 20px; text-align: center; border-radius: 20px; }
+        .cta-section h2 { font-family: var(--heading-font); font-size: 28px; margin: 0 0 20px 0; }
+        
+        footer { background: var(--primary-color); color: white; padding: 60px 0; }
+        .footer-grid { display: grid; grid-template-columns: 1fr; gap: 40px; text-align: center; }
+        .footer-col h4 { font-family: var(--heading-font); margin-top: 0; margin-bottom: 20px; font-size: 18px; border-bottom: 2px solid var(--accent-color); padding-bottom: 10px; display: inline-block; }
+        .footer-col a { color: #ddd; text-decoration: none; display: block; margin-bottom: 10px; transition: color 0.3s; }
+        .footer-col a:hover { color: var(--accent-color); }
+        
+        @media (min-width: 992px) {
+            .desktop-nav { display: flex; }
+            .mobile-nav-toggle { display: none; }
+            .principal-section { grid-template-columns: auto 1fr; text-align: left; gap: 50px; }
+            .stats-grid { grid-template-columns: repeat(4, 1fr); }
+            .features-grid, .events-grid, .academics-grid { grid-template-columns: repeat(3, 1fr); }
+            .stat-item .stat-number { font-size: 48px; }
+            .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; text-align: left; }
+        }
+        
+        .about-grid { display: grid; grid-template-columns: 1fr; gap: 50px; align-items: center; }
+        @media (min-width: 992px) { .about-grid { grid-template-columns: 1fr 1fr; } }
+        .about-grid img { width: 100%; border-radius: 20px; box-shadow: var(--card-shadow); }
+        .subject-card { text-align: center; overflow: hidden; }
+        .subject-card img { width: 100%; height: 220px; object-fit: cover; }
+        .subject-card-content { padding: 30px; }
+        .subject-card h3 { margin-top:0; color: var(--primary-color); }
+        .teacher-card { text-align: center; padding: 30px 20px; }
+        .teacher-card img { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 5px solid var(--primary-color); margin-bottom: 20px; }
+        .teacher-card h3 { margin: 10px 0 5px 0; }
+        .teacher-card p { color: #7f8c8d; margin: 0 0 20px 0; }
+        .gallery-grid { column-count: 2; column-gap: 20px; }
+        @media (min-width: 992px) { .gallery-grid { column-count: 3; } }
+        .gallery-grid img { width: 100%; height: auto; border-radius: 15px; margin-bottom: 20px; display: block; transition: all 0.3s ease; box-shadow: var(--card-shadow); }
+        .gallery-grid img:hover { transform: scale(1.05) rotate(2deg); box-shadow: var(--card-hover-shadow); }
+        
+        .form-container { max-width: 500px; margin: auto; background: white; padding: 40px; border-radius: 20px; box-shadow: var(--card-shadow); }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; transition: all 0.3s ease; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 15px rgba(11, 74, 153, 0.3); }
+
+        .dashboard-grid, .advisor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .dashboard-card { background: #fff; padding: 30px; border-radius: 20px; }
+        .dashboard-card h3 { font-family: var(--heading-font); color: var(--primary-color); margin: 0 0 20px 0; border-bottom: 2px solid var(--accent-color); padding-bottom: 10px; }
+        .schedule-list .class-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .schedule-list .class-item:last-child { border-bottom: none; }
+        .class-time { font-weight: 600; color: var(--primary-color); }
+        .class-status { font-size: 14px; padding: 5px 10px; border-radius: 20px; font-weight: 500;}
+        .class-status.live { background-color: #e74c3c; color: white; cursor: pointer; }
+        .class-status.upcoming { background-color: #f39c12; color: white; }
+        .class-status.done { background-color: #bdc3c7; color: #333; }
+        .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .quick-links .btn { width: 100%; text-align: center; box-sizing: border-box; }
+        
+        .profile-grid { display: grid; grid-template-columns: 1fr; gap: 30px; }
+        @media (min-width: 992px) { .profile-grid { grid-template-columns: 1fr 1fr; } }
+        .profile-main-card { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        @media (min-width: 768px) { .profile-main-card { flex-direction: row; text-align: left; gap: 30px; } }
+        .profile-main-card img { width: 150px; height: 150px; border-radius: 50%; border: 6px solid var(--primary-color); }
+        .profile-info h2 { font-family: var(--heading-font); font-size: 32px; margin: 10px 0 0 0; color: var(--primary-color); }
+        
+        .live-class-wrapper { display: grid; grid-template-columns: 1fr; height: calc(100vh - 77px); }
+        @media (min-width: 992px) { .live-class-wrapper { grid-template-columns: 3fr 1fr; } }
+        .video-panel { background: #000; display: flex; flex-direction: column; }
+        .video-feed { flex-grow: 1; background: url('https://images.pexels.com/photos/4145153/pexels-photo-4145153.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2') center/cover; position: relative; }
+        .video-controls { background-color: #111; padding: 15px; display: flex; justify-content: center; gap: 20px; }
+        .control-btn { background: #333; color: white; border: none; border-radius: 50%; width: 50px; height: 50px; font-size: 20px; cursor: pointer; }
+        .chat-panel { background: #fff; display: flex; flex-direction: column; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        .chat-panel h3 { font-family: var(--heading-font); color: var(--primary-color); margin: 0; padding: 20px; background: #f0f2f5; }
+        .chat-messages { flex-grow: 1; padding: 20px; overflow-y: auto; }
+        .chat-input { display: flex; padding: 15px; border-top: 1px solid #eee; }
+        .chat-input input { flex-grow: 1; border: 1px solid #ccc; border-radius: 20px; padding: 10px 15px; font-size: 14px; }
+        .chat-input button { border: none; background: var(--primary-color); color: white; border-radius: 50%; width: 40px; height: 40px; margin-left: 10px; cursor: pointer; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; display: none; align-items: center; justify-content: center; }
+        .modal-content { background: white; border-radius: 15px; max-width: 600px; width: 90%; display: grid; grid-template-columns: 1fr; gap: 20px; padding: 30px; position: relative; animation: zoomIn 0.4s; text-align: center; }
+        @media (min-width: 768px) { .modal-content { grid-template-columns: 1fr 2fr; text-align: left; } }
+        .modal-close { position: absolute; top: 15px; right: 15px; font-size: 30px; background: none; border: none; cursor: pointer; color: #aaa; line-height: 1; }
+        .profile-photo { justify-self: center; }
+        .profile-photo img { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 5px solid var(--primary-color); }
+        .profile-details h2 { margin-top: 0; font-family: var(--heading-font); color: var(--primary-color); }
+        .profile-details .tag { display: inline-block; background: #eee; border-radius: 5px; padding: 5px 10px; font-size: 14px; margin-right: 5px; margin-bottom: 5px; }
+        
+        #ai-chatbot-icon { position: fixed; bottom: 30px; right: 30px; background: var(--primary-color); color: white; border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2); z-index: 1000; transition: transform 0.3s ease; }
+        #ai-chatbot-icon:hover { transform: scale(1.1); }
+        #ai-chatbot-window { position: fixed; bottom: 100px; right: 30px; width: 350px; max-width: 90vw; height: 450px; background: white; border-radius: 15px; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2); z-index: 1001; display: flex; flex-direction: column; overflow: hidden; transform: scale(0.8); opacity: 0; visibility: hidden; transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s; }
+        #ai-chatbot-window.open { transform: scale(1); opacity: 1; visibility: visible; }
+        #ai-chatbot-header { background: var(--primary-color); color: white; padding: 15px 20px; font-family: var(--heading-font); font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+        #ai-chatbot-header button { background: none; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; }
+        #ai-chatbot-messages { flex-grow: 1; padding: 20px; overflow-y: auto; background: var(--bg-color); border-bottom: 1px solid #eee; }
+        .message { margin-bottom: 15px; line-height: 1.5; max-width: 80%; padding: 10px 15px; border-radius: 15px; }
+        .message.user { background: var(--accent-color); color: #333; margin-left: auto; border-bottom-right-radius: 0; }
+        .message.ai { background: #e0e7eb; color: var(--text-color); margin-right: auto; border-bottom-left-radius: 0; }
+        #ai-chatbot-input-form { display: flex; padding: 15px; }
+        #ai-chatbot-input-box { flex-grow: 1; border: 1px solid #ccc; border-radius: 20px; padding: 10px 15px; font-size: 14px; }
+        #ai-chatbot-input-form button { border: none; background: var(--primary-color); color: white; border-radius: 50%; width: 40px; height: 40px; margin-left: 10px; cursor: pointer; font-size: 20px; flex-shrink: 0; }
+        
+        .advisor-card table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .advisor-card th, .advisor-card td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .advisor-card th { background: #f9f9f9; font-weight: 600; }
+        .status-paid { color: var(--secondary-color); font-weight: bold; }
+        .status-pending { color: #e74c3c; font-weight: bold; }
+        .test-list-item { background: #fff; padding: 20px; border-radius: 10px; box-shadow: var(--card-shadow); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        #test-questions-view { display: none; }
+        .question-block { margin-bottom: 25px; }
+        .question-block p { font-weight: 600; }
+        .question-block label { display: block; margin: 5px 0; }
+        
+        .animated { opacity: 0; } .animated.visible { opacity: 1; }
+        .animated.fade-in-up { animation: fadeInUp 0.8s both; }
+        .animated.flip-in-x { backface-visibility: visible !important; animation: flipInX 1s both; }
+        .animated.zoom-in { animation: zoomIn 0.6s both; }
+        @keyframes fadeInPage { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.5); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes fadeInText { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translate3d(0, 40px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+        @keyframes flipInX { from { transform: perspective(600px) rotate3d(1, 0, 0, 90deg); opacity: 0; } to { transform: perspective(600px); opacity: 1; } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <div class="welcome-content">
+            <div class="welcome-logo">KN School</div>
+            <p class="welcome-tagline">A New Era of Learning</p>
+        </div>
+    </div>
+    
+    <header>
+        <div class="container">
+            <a href="#home" class="logo nav-link">KN School</a>
+            <nav id="nav-logged-out" class="desktop-nav">
+                <a href="#home" class="nav-link">Home</a><a href="#about" class="nav-link">About Us</a><a href="#academics" class="nav-link">Academics</a><a href="#faculty" class="nav-link">Faculty</a><a href="#admissions" class="nav-link">Admissions</a><a href="#login" class="nav-link login-btn">Login</a>
+            </nav>
+            <nav id="nav-student-loggedin" class="desktop-nav">
+                <a href="#student-dashboard" class="nav-link">Dashboard</a><a href="#academics" class="nav-link">Academics</a><a href="#online-test" class="nav-link">Online Tests</a><a href="#teacher-feedback" class="nav-link">Feedback</a><a href="#" id="student-logout-btn" class="nav-link login-btn">Logout</a>
+            </nav>
+            <nav id="nav-teacher-loggedin" class="desktop-nav">
+                <a href="#advisor-portal" class="nav-link">Advisor Portal</a><a href="#faculty" class="nav-link">My Profile</a><a href="#" id="teacher-logout-btn" class="nav-link login-btn">Logout</a>
+            </nav>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+        </div>
+    </header>
+
+    <div class="mobile-nav">
+         <div id="mobile-nav-logged-out">
+            <a href="#home" class="nav-link">Home</a><a href="#about" class="nav-link">About Us</a><a href="#academics" class="nav-link">Academics</a><a href="#faculty" class="nav-link">Faculty</a><a href="#admissions" class="nav-link">Admissions</a><a href="#login" class="nav-link login-btn">Login</a>
+        </div>
+        <div id="mobile-nav-student-loggedin">
+            <a href="#student-dashboard" class="nav-link">Dashboard</a><a href="#academics" class="nav-link">Academics</a><a href="#online-test" class="nav-link">Online Tests</a><a href="#teacher-feedback" class="nav-link">Feedback</a><a href="#" id="mobile-student-logout-btn" class="nav-link login-btn">Logout</a>
+        </div>
+        <div id="mobile-nav-teacher-loggedin">
+            <a href="#advisor-portal" class="nav-link">Advisor Portal</a><a href="#faculty" class="nav-link">My Profile</a><a href="#" id="mobile-teacher-logout-btn" class="nav-link login-btn">Logout</a>
+        </div>
+    </div>
+
+    <main>
+        <div id="home" class="page active">
+            <section class="hero">
+                <div class="container">
+                    <h1 class="animated fade-in-up">Crafting Tomorrow's Leaders, Today.</h1>
+                    <p class="animated fade-in-up" style="animation-delay: 0.2s;">Welcome to KN School, Agra's premier institution for holistic and future-ready education.</p>
+                    <a href="#admissions" class="btn nav-link animated fade-in-up" style="animation-delay: 0.4s;">Admissions Open 2026</a>
+                </div>
+            </section>
+            
+            <section class="page-content-section">
+                <div class="container animated fade-in-up">
+                    <div class="principal-section">
+                        <div class="principal-img"><img src="./school.png" alt="Principal Photo"></div>
+                        <div class="principal-text">
+                            <h3>A Message from the Principal</h3>
+                            <p>"It is my privilege to welcome you to our vibrant community. Here at KN School, our mission is to provide an enriching educational environment that fosters not just academic prowess, but also character, creativity, and resilience. We believe every child is unique, and our dedicated faculty is committed to helping each one discover their potential."</p>
+                            <span>-Suman singhal, Principal</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="stats-section">
+                <div class="container">
+                    <div class="stats-grid">
+                        <div class="stat-item animated fade-in-up"><div class="stat-number" data-target="25">0</div><div class="stat-label">Years of Excellence</div></div>
+                        <div class="stat-item animated fade-in-up" style="animation-delay: 0.1s;"><div class="stat-number" data-target="1500">0</div><div class="stat-label">Happy Students</div></div>
+                        <div class="stat-item animated fade-in-up" style="animation-delay: 0.2s;"><div class="stat-number" data-target="75">0</div><div class="stat-label">Qualified Teachers</div></div>
+                        <div class="stat-item animated fade-in-up" style="animation-delay: 0.3s;"><div class="stat-number" data-target="50">0</div><div class="stat-label">Awards Won</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page-content-section" style="background: #fff;">
+                <div class="container">
+                    <h2 class="section-title animated fade-in-up">The KN School Advantage</h2>
+                    <p class="section-subtitle animated fade-in-up" style="animation-delay: 0.1s;">We provide a holistic education that prepares students for the challenges of tomorrow.</p>
+                    <div class="features-grid">
+                        <div class="feature-card animated flip-in-x" style="animation-delay: 0.2s;"><h3>Holistic Development</h3><p>Balancing academics with arts, sports, and character-building activities.</p></div>
+                        <div class="feature-card animated flip-in-x" style="animation-delay: 0.3s;"><h3>Modern Infrastructure</h3><p>State-of-the-art labs, smart classrooms, and extensive sports facilities.</p></div>
+                        <div class="feature-card animated flip-in-x" style="animation-delay: 0.4s;"><h3>Global Outlook</h3><p>Preparing students to be responsible global citizens with a strong cultural foundation.</p></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="about" class="page">
+            <section class="page-content-section"><div class="container"><h2 class="section-title animated fade-in-up">Our Story & Vision</h2><div class="about-grid"><div class="animated fade-in-up" style="animation-delay: 0.1s;"><h3>Our Mission</h3><p>To provide a safe, inclusive, and challenging educational environment that empowers students to become lifelong learners, critical thinkers, and responsible global citizens.</p><h3>Our Vision</h3><p>To be a center of educational excellence, respected for our commitment to nurturing talent and fostering a community of curious, creative, and compassionate individuals.</p></div><div class="animated zoom-in"><img src="https://images.pexels.com/photos/207691/pexels-photo-207691.jpeg?auto=compress&cs=tinysrgb&w=800" alt="School library"></div></div></section>
+        </div>
+
+        <div id="academics" class="page">
+              <section class="page-content-section"><div class="container"><h2 class="section-title animated fade-in-up">Our Academic Programs</h2><p class="section-subtitle animated fade-in-up">From foundational learning to specialized senior-level courses, our curriculum is designed for deep understanding and intellectual curiosity.</p><div class="academics-grid"><div class="subject-card animated flip-in-x"><img src="https://images.pexels.com/photos/207692/pexels-photo-207692.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Science"><div class="subject-card-content"><h3>Science & Tech</h3><p>Exploring the frontiers of innovation and discovery.</p></div></div><div class="subject-card animated flip-in-x" style="animation-delay: 0.1s;"><img src="https://images.pexels.com/photos/159711/books-bookstore-book-reading-159711.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Arts"><div class="subject-card-content"><h3>Arts & Humanities</h3><p>Cultivating creativity, culture, and critical expression.</p></div></div><div class="subject-card animated flip-in-x" style="animation-delay: 0.2s;"><img src="https://images.pexels.com/photos/6238133/pexels-photo-6238133.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Mathematics"><div class="subject-card-content"><h3>Mathematics</h3><p>Building logical reasoning and problem-solving skills.</p></div></div></div></div></section>
+        </div>
+
+        <div id="faculty" class="page">
+              <section class="page-content-section" style="background:var(--bg-color);"><div class="container"><h2 class="section-title animated fade-in-up">Meet Our Esteemed Faculty</h2><p class="section-subtitle animated fade-in-up">Our teachers are mentors, guides, and lifelong learners dedicated to student success.</p><div class="faculty-grid"></div></div></section>
+        </div>
+
+        <div id="admissions" class="page">
+            <section class="page-content-section"><div class="container"><div class="form-container animated zoom-in"><h2 class="section-title">Admissions 2026-2027</h2><p class="section-subtitle" style="margin-bottom: 30px;">Take the first step towards joining the KN School family. Fill out the form below for inquiries.</p><form><div class="form-group"><label for="pname">Parent's Name</label><input type="text" id="pname" required></div><div class="form-group"><label for="email">Email Address</label><input type="email" id="email" required></div><div class="form-group"><label for="phone">Phone Number</label><input type="tel" id="phone" required></div><div class="form-group"><label for="message">Your Message</label><textarea id="message" rows="4"></textarea></div><button type="submit" class="btn btn-primary" style="width: 100%;">Submit Inquiry</button></form></div></div></section>
+        </div>
+
+        <div id="login" class="page">
+            <section class="page-content-section"><div class="container"><div class="form-container animated zoom-in"><h2 class="section-title">Portal Login</h2><form id="login-form"><div class="form-group"><label for="login-as">Login as:</label><select id="login-as" class="form-group input"><option value="student">Student</option><option value="teacher">Teacher</option></select></div><div class="form-group"><label for="username">Username / Email</label><input type="text" id="username" required></div><div class="form-group"><label for="password">Password</label><input type="password" id="password" required></div><button type="submit" class="btn btn-primary" style="width: 100%;">Login Securely</button></form></div></div></section>
+        </div>
+        
+        <div id="student-dashboard" class="page">
+             <section class="page-content-section" style="background:var(--bg-color);"><div class="container"><h2 class="section-title animated fade-in-up">Student Hub</h2><p class="section-subtitle animated fade-in-up" id="dashboard-date"></p><div class="dashboard-grid"><div class="dashboard-card animated flip-in-x" style="grid-column: 1 / -1;"><h3>Today's Schedule</h3><div class="schedule-list"><div class="class-item"><div><span class="class-time">09:00 AM</span> - Physics</div><span class="class-status done">Finished</span></div><div class="class-item"><div><span class="class-time">10:00 AM</span> - Mathematics</div><span class="class-status done">Finished</span></div><div class="class-item"><div><span class="class-time">01:00 PM</span> - English</div><a href="#live-class" class="nav-link"><span class="class-status live">Live Now</span></a></div><div class="class-item"><div><span class="class-time">02:00 PM</span> - Chemistry</div><span class="class-status upcoming">Upcoming</span></div></div></div><div class="dashboard-card animated flip-in-x" style="animation-delay: 0.1s;"><h3>Upcoming Assignments</h3><p>No pending assignments. Great job!</p></div><div class="dashboard-card animated flip-in-x" style="animation-delay: 0.2s;"><h3>Quick Links</h3><div class="quick-links"><a href="#online-test" class="btn btn-primary nav-link">Online Tests</a><a href="#teacher-feedback" class="btn btn-primary nav-link">Teacher Feedback</a><a href="#" class="btn btn-primary">Library</a><a href="#student-profile" class="btn btn-primary nav-link">My Profile</a></div></div></div></div></section>
+        </div>
+
+        <div id="student-profile" class="page">
+             <section class="page-content-section" style="background:var(--bg-color);"><div class="container"><h2 class="section-title animated fade-in-up">Student Profile</h2><div class="profile-grid"><div class="dashboard-card profile-main-card animated fade-in-up"><img src="https://images.pexels.com/photos/3762800/pexels-photo-3762800.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Student Photo"><div class="profile-info"><h2>Rohan Sharma</h2><p>Grade 10 - Section B | Roll No: 24</p></div></div><div class="dashboard-card animated flip-in-x" style="animation-delay: 0.2s;"><h3>Personal Details</h3><p><strong>Date of Birth:</strong> 15 May 2011</p><p><strong>Contact:</strong> +91 98765 43210</p><p><strong>Address:</strong> 123 Learning Lane, Agra</p></div><div class="dashboard-card animated flip-in-x" style="animation-delay: 0.3s;"><h3>Academic Advisor</h3><p><strong>Name:</strong> Mrs. Sunita Singh</p><p><strong>Subject:</strong> English Literature</p><p><strong>Contact:</strong> sunita.s@knschool.edu</p></div></div></div></section>
+        </div>
+        
+        <div id="live-class" class="page page-full">
+            <div class="live-class-wrapper"><div class="video-panel"><div class="video-feed"></div><div class="video-controls"><button class="control-btn">🎤</button><button class="control-btn">📷</button><a href="#student-dashboard" class="nav-link" style="text-decoration: none;"><button class="control-btn" style="background: #e74c3c;">✕</button></a></div></div><div class="chat-panel"><h3>Live Class Chat</h3><div class="chat-messages"></div><form id="chat-form" class="chat-input"><input id="chat-input-box" type="text" placeholder="Type your question..."><button type="submit">➤</button></form></div></div>
+        </div>
+
+        <div id="advisor-portal" class="page">
+            <section class="page-content-section" style="background:var(--bg-color);"><div class="container"><h2 class="section-title animated fade-in-up">Class Advisor Portal</h2><p class="section-subtitle">Welcome, Mrs. Sunita Singh. Here is the summary for your advisory class: <strong>Grade 10 - Section B</strong>.</p><div class="advisor-grid"><div class="dashboard-card animated flip-in-x"><h3>Attendance Summary</h3><p><strong>Present Today:</strong> 28 / 30</p><p><strong>Absent Today:</strong> 2</p><ul><li>Rohan Sharma (Roll No: 24)</li><li>Priya Verma (Roll No: 12)</li></ul></div><div class="dashboard-card animated flip-in-x" style="animation-delay: 0.1s;"><h3>Fee Status</h3><p><strong>Paid:</strong> 25 / 30</p><p><strong>Pending:</strong> 5</p><table class="advisor-card table"><tr><th>Student Name</th><th>Status</th></tr><tr><td>Amit Kumar</td><td><span class="status-pending">Pending</span></td></tr><tr><td>Sneha Patil</td><td><span class="status-pending">Pending</span></td></tr></table></div><div class="dashboard-card animated flip-in-x" style="grid-column: 1 / -1; animation-delay: 0.2s;"><h3>Student Roster (Grade 10-B)</h3><table class="advisor-card table"><thead><tr><th>Roll No.</th><th>Student Name</th><th>Contact No.</th></tr></thead><tbody><tr><td>01</td><td>Aarav Singh</td><td>+91 9XXXX XXXXX</td></tr><tr><td>02</td><td>Diya Mehta</td><td>+91 9XXXX XXXXX</td></tr></tbody></table></div></div></div></section>
+        </div>
+
+        <div id="teacher-feedback" class="page">
+            <section class="page-content-section"><div class="container"><div class="form-container animated zoom-in"><h2 class="section-title">Teacher Feedback</h2><p class="section-subtitle">Your feedback is valuable. Please share your thoughts respectfully.</p><form id="feedback-form"><div class="form-group"><label for="teacher-select">Select Teacher</label><select id="teacher-select" required><option>Dr. Ramesh Gupta (Physics)</option><option>Mrs. Sunita Singh (English)</option></select></div><div class="form-group"><label for="feedback-message">Your Feedback</label><textarea id="feedback-message" rows="6" required></textarea></div><button type="submit" class="btn btn-primary" style="width: 100%;">Submit Feedback</button></form></div></div></section>
+        </div>
+
+        <div id="online-test" class="page">
+            <section class="page-content-section" style="background:var(--bg-color);"><div class="container"><div id="test-list-view"><h2 class="section-title animated fade-in-up">Online Tests</h2><div class="test-list-item animated flip-in-x"><div><h3>Physics - Chapter 3 Quiz</h3><p>10 Questions, 15 Minutes</p></div><button class="btn start-test-btn">Start Test</button></div></div><div id="test-questions-view"><h2 class="section-title">Physics - Chapter 3 Quiz</h2><div class="question-block"><p>1. What is the unit of force?</p><label><input type="radio" name="q1"> Watt</label><label><input type="radio" name="q1"> Newton</label></div><button id="submit-test-btn" class="btn btn-primary">Submit Test</button></div></div></section>
+        </div>
+    </main>
+    
+    <div id="teacher-profile-modal" class="modal-overlay">
+        <div class="modal-content"><button id="modal-close-btn" class="modal-close">&times;</button><div class="profile-photo"><img id="modal-teacher-img" src="" alt="Teacher Photo"></div><div class="profile-details"><h2 id="modal-teacher-name"></h2><p id="modal-teacher-qualification"></p><p><strong>Experience:</strong> <span id="modal-teacher-experience"></span></p><div><strong>Subjects:</strong><div id="modal-teacher-subjects" style="margin-top: 5px;"></div></div></div></div>
+    </div>
+
+    <div id="ai-chatbot-icon">🤖</div>
+    <div id="ai-chatbot-window">
+        <div id="ai-chatbot-header"><span>AI Assistant</span><button id="ai-chatbot-close-btn">&times;</button></div>
+        <div id="ai-chatbot-messages"><div class="message ai">Hello! I'm your KN School AI Assistant. How can I help you today?</div></div>
+        <form id="ai-chatbot-input-form" class="chat-input"><input id="ai-chatbot-input-box" type="text" placeholder="Ask a question..."><button type="submit">➤</button></form>
+    </div>
+    
+    <footer>
+        <div class="container"><div class="footer-grid"><div class="footer-col"><h4>KN School</h4><p>123 Education Lane, Agra, Uttar Pradesh</p><p>contact@knschool.edu</p></div><div class="footer-col"><h4>Quick Links</h4><a href="#about" class="nav-link">About Us</a><a href="#academics" class="nav-link">Academics</a><a href="#admissions" class="nav-link">Admissions</a></div><div class="footer-col"><h4>Follow Us</h4><a href="#">Facebook</a><a href="#">Instagram</a><a href="#">LinkedIn</a></div></div></div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
+            const welcomeScreen = document.getElementById('welcome-screen');
+            const allNavLinks = document.querySelectorAll('.nav-link');
+            const mobileNavToggle = document.querySelector('.mobile-nav-toggle');
+            const pages = document.querySelectorAll('.page');
+            const loginForm = document.getElementById('login-form');
+            const logoutButtons = [document.getElementById('student-logout-btn'), document.getElementById('teacher-logout-btn'), document.getElementById('mobile-student-logout-btn'), document.getElementById('mobile-teacher-logout-btn')];
+            const teacherProfileModal = document.getElementById('teacher-profile-modal');
+            const chatForm = document.getElementById('chat-form');
+            const aiChatbotIcon = document.getElementById('ai-chatbot-icon');
+            const aiChatbotWindow = document.getElementById('ai-chatbot-window');
+            const aiChatbotCloseBtn = document.getElementById('ai-chatbot-close-btn');
+            const aiChatbotInputForm = document.getElementById('ai-chatbot-input-form');
+            
+            if (welcomeScreen) { setTimeout(() => welcomeScreen.classList.add('hidden'), 2500); }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            const triggerAnimations = (container) => {
+                container.querySelectorAll('.animated').forEach(el => {
+                    el.classList.remove('visible');
+                    observer.observe(el);
+                });
+            };
+
+            const showPage = (pageId) => {
+                const targetPage = document.getElementById(pageId);
+                if (!targetPage) return;
+                pages.forEach(page => page.classList.remove('active'));
+                targetPage.classList.add('active');
+                allNavLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + pageId) link.classList.add('active');
+                });
+                window.scrollTo(0, 0);
+                body.classList.remove('nav-open');
+                triggerAnimations(targetPage);
+            };
+
+            allNavLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage(link.getAttribute('href').substring(1));
+                });
+            });
+
+            if (mobileNavToggle) { mobileNavToggle.addEventListener('click', () => body.classList.toggle('nav-open')); }
+
+            const setLoginState = (isLoggedIn, userType = 'student') => {
+                document.getElementById('nav-logged-out').style.display = 'none';
+                document.getElementById('nav-student-loggedin').style.display = 'none';
+                document.getElementById('nav-teacher-loggedin').style.display = 'none';
+                document.getElementById('mobile-nav-logged-out').style.display = 'none';
+                document.getElementById('mobile-nav-student-loggedin').style.display = 'none';
+                document.getElementById('mobile-nav-teacher-loggedin').style.display = 'none';
+
+                if (isLoggedIn) {
+                    if (userType === 'teacher') {
+                        document.getElementById('nav-teacher-loggedin').style.display = 'flex';
+                        document.getElementById('mobile-nav-teacher-loggedin').style.display = 'block';
+                        showPage('advisor-portal');
+                    } else {
+                        document.getElementById('nav-student-loggedin').style.display = 'flex';
+                        document.getElementById('mobile-nav-student-loggedin').style.display = 'block';
+                        showPage('student-dashboard');
+                    }
+                } else {
+                    document.getElementById('nav-logged-out').style.display = 'flex';
+                    document.getElementById('mobile-nav-logged-out').style.display = 'block';
+                    showPage('home');
+                }
+            };
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const userType = document.getElementById('login-as').value;
+                    setLoginState(true, userType);
+                });
+            }
+            logoutButtons.forEach(btn => btn && btn.addEventListener('click', (e) => { e.preventDefault(); setLoginState(false); }));
+
+            if (chatForm) {
+                chatForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const chatInput = document.getElementById('chat-input-box');
+                    const messageText = chatInput.value.trim();
+                    const chatMessages = document.querySelector('#live-class .chat-messages');
+                    if (messageText && chatMessages) {
+                        chatMessages.innerHTML += `<div class="message user">${messageText}</div>`;
+                        chatInput.value = '';
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                        setTimeout(() => {
+                           chatMessages.innerHTML += `<div class="message ai">Got it. I'll pass your question to the teacher.</div>`;
+                           chatMessages.scrollTop = chatMessages.scrollHeight;
+                        }, 1000);
+                    }
+                });
+            }
+
+            if (aiChatbotIcon) aiChatbotIcon.addEventListener('click', () => aiChatbotWindow.classList.toggle('open'));
+            if (aiChatbotCloseBtn) aiChatbotCloseBtn.addEventListener('click', () => aiChatbotWindow.classList.remove('open'));
+            if (aiChatbotInputForm) {
+                aiChatbotInputForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const inputBox = document.getElementById('ai-chatbot-input-box');
+                    const userMessage = inputBox.value.trim();
+                    const chatMessages = document.getElementById('ai-chatbot-messages');
+                    if (userMessage) {
+                        chatMessages.innerHTML += `<div class="message user">${userMessage}</div>`;
+                        inputBox.value = '';
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                        setTimeout(() => {
+                            let aiResponse = "I'm sorry, I can only provide general information. For specifics, please contact the school office.";
+                            const userMsgLower = userMessage.toLowerCase();
+                            if (userMsgLower.includes("admission")) aiResponse = "Admission for the 2026-27 session is open. You can find the inquiry form on our Admissions page.";
+                            else if (userMsgLower.includes("fee")) aiResponse = "For fee structure details, please contact the admissions office at contact@knschool.edu.";
+                            else if (userMsgLower.includes("gravity")) aiResponse = "Gravity is the force by which a planet or other body draws objects toward its center. The force of gravity keeps all of the planets in orbit around the sun.";
+                            else if (userMsgLower.includes("h2o") || userMsgLower.includes("water")) aiResponse = "H₂O is the chemical formula for water, indicating that one molecule of water is composed of two hydrogen atoms and one oxygen atom.";
+                            chatMessages.innerHTML += `<div class="message ai">${aiResponse}</div>`;
+                            chatMessages.scrollTop = chatMessages.scrollHeight;
+                        }, 1000);
+                    }
+                });
+            }
+
+            const teachersData = [ { id: 1, name: 'Dr. Ramesh Gupta', qualification: 'Ph.D. in Physics', experience: '15 Years', subjects: ['Physics', 'Astrophysics'], photo: 'https://images.pexels.com/photos/5212345/pexels-photo-5212345.jpeg?auto=compress&cs=tinysrgb&w=400' }, { id: 2, name: 'Mrs. Sunita Singh', qualification: 'M.A. in English Literature', experience: '10 Years', subjects: ['English', 'History'], photo: 'https://images.pexels.com/photos/4153251/pexels-photo-4153251.jpeg?auto=compress&cs=tinysrgb&w=400' }, { id: 3, name: 'Mr. Vikram Rathore', qualification: 'M.Sc. in Mathematics', experience: '12 Years', subjects: ['Mathematics', 'Statistics'], photo: 'https://images.pexels.com/photos/6964107/pexels-photo-6964107.jpeg?auto=compress&cs=tinysrgb&w=400' }, { id: 4, name: 'Ms. Anjali Verma', qualification: 'M.Sc. in Chemistry', experience: '8 Years', subjects: ['Chemistry', 'Biology'], photo: 'https://images.pexels.com/photos/5428011/pexels-photo-5428011.jpeg?auto=compress&cs=tinysrgb&w=400' }];
+            const facultyGrid = document.querySelector('#faculty .faculty-grid');
+            if(facultyGrid){ facultyGrid.innerHTML = teachersData.map((t, i) => `<div class="teacher-card animated flip-in-x" style="animation-delay: ${i*0.1}s;"><img src="${t.photo}" alt="${t.name}"><h3>${t.name}</h3><p>${t.qualification}</p><button class="btn btn-primary view-profile-btn" data-teacher-id="${t.id}">View Profile</button></div>`).join(''); }
+            if(teacherProfileModal){
+                const openTeacherModal=(t)=>{document.getElementById('modal-teacher-img').src=t.photo;document.getElementById('modal-teacher-name').textContent=t.name;document.getElementById('modal-teacher-qualification').textContent=t.qualification;document.getElementById('modal-teacher-experience').textContent=t.experience;document.getElementById('modal-teacher-subjects').innerHTML=t.subjects.map(s=>`<span class="tag">${s}</span>`).join('');teacherProfileModal.style.display='flex';};
+                const closeTeacherModal=()=>teacherProfileModal.style.display='none';
+                document.addEventListener('click',(e)=>{if(e.target.classList.contains('view-profile-btn')){const t=teachersData.find(td=>td.id===parseInt(e.target.dataset.teacherId));if(t)openTeacherModal(t);}});
+                document.getElementById('modal-close-btn').addEventListener('click',closeTeacherModal);
+                teacherProfileModal.addEventListener('click',(e)=>{if(e.target===teacherProfileModal)closeTeacherModal();});
+            }
+            
+            const statsSection=document.getElementById('stats-section');if(statsSection){const statObserver=new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){document.querySelectorAll('.stat-number').forEach(el=>{const t=+el.dataset.target;let c=0;const i=t/100;const timer=setInterval(()=>{c+=i;el.textContent=Math.ceil(c);if(c>=t){el.textContent=t;clearInterval(timer)}},20)});o.unobserve(statsSection)}},{threshold:0.5});statObserver.observe(statsSection)}
+            
+            const dashboardDate=document.getElementById('dashboard-date');if(dashboardDate){const today=new Date();const options={weekday:'long',year:'numeric',month:'long',day:'numeric'};dashboardDate.textContent=`Welcome back, Rohan! Here's your overview for today, ${today.toLocaleDateString('en-US',options)}.`}
+
+            const startTestBtn = document.querySelector('.start-test-btn');
+            const submitTestBtn = document.getElementById('submit-test-btn');
+            if (startTestBtn) {
+                startTestBtn.addEventListener('click', () => {
+                    document.getElementById('test-list-view').style.display = 'none';
+                    document.getElementById('test-questions-view').style.display = 'block';
+                });
+            }
+            if(submitTestBtn){
+                submitTestBtn.addEventListener('click', () => {
+                    alert('Test submitted! You scored 1 out of 1.');
+                    document.getElementById('test-list-view').style.display = 'block';
+                    document.getElementById('test-questions-view').style.display = 'none';
+                });
+            }
+
+            triggerAnimations(document.querySelector('.page.active'));
+        });
+    </script>
+
+</body>
+</html>
